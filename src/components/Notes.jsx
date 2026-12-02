@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import NoteCard from './NoteCard.jsx'
 
@@ -87,8 +86,20 @@ async function handleSubmit(e) {
     }
   }
 
-  const handleDelete = useCallback((id) => {
-    setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id))
+  const handleDelete = useCallback(async (id) => {
+    setError('')
+
+    try {
+      const res = await fetch(API_URL + '/notes/' + id, {
+        method: 'DELETE',
+      })
+      if (!res.ok) {
+        throw new Error('The server answered ' + res.status)
+      }
+      setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id))
+    } catch (err) {
+      setError(err.message)
+    }
   }, [])
 
   const visibleNotes = useMemo(() => {
